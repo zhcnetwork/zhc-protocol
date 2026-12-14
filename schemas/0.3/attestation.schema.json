@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhc.network/schemas/0.3/attestation.schema.json",
+  "$comment": "Wire version 0.3, specification revision 0.3.0-draft.",
+  "title": "ZH Attestation v0.3",
+  "description": "An independent validator-signed attestation carrying explicit typed claims (zhc.profile, zhc.runtime, zhc.capacity, zhc.outcome, zhc.model_fidelity). Verify only with a key resolved from the issuer's validator_keys (PROTOCOL v0.3 §6).",
+  "type": "object",
+  "required": [
+    "payload",
+    "signature"
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "type",
+        "spec",
+        "issuer",
+        "subject",
+        "claims",
+        "issued_at",
+        "expires_at"
+      ],
+      "properties": {
+        "type": {
+          "const": "ZHAttestation"
+        },
+        "spec": {
+          "const": "0.3"
+        },
+        "method": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "kid": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "object",
+          "required": ["head", "events", "from", "to"],
+          "properties": {
+            "head": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "events": { "type": "integer", "minimum": 1 },
+            "from": { "type": "string", "format": "date-time" },
+            "to": { "type": "string", "format": "date-time" }
+          }
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "independence": {
+          "type": "object",
+          "required": ["common_control", "fee_depends_on_outcome"],
+          "properties": {
+            "common_control": { "const": false },
+            "fee_depends_on_outcome": { "const": false },
+            "note": { "type": "string" }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "public_key": {
+      "type": "string",
+      "description": "Convenience copy of the issuer key. Never trusted for verification."
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "currency": { "type": "string", "pattern": "^[A-Z0-9]{3,5}$" }
+      }
+    },
+    "claim": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "profile", "method", "sampling"],
+          "properties": {
+            "type": { "const": "zhc.profile" },
+            "profile": { "type": "string" },
+            "method": { "const": "zhc-score/0.3.0" },
+            "sampling": {
+              "type": "object",
+              "required": ["processor_events_checked", "obligation_acks_checked", "support_inbox_sampled", "discrepancies_found"],
+              "properties": {
+                "processor_events_checked": { "type": "integer", "minimum": 0 },
+                "obligation_acks_checked": { "type": "integer", "minimum": 0 },
+                "support_inbox_sampled": { "type": "integer", "minimum": 0 },
+                "discrepancies_found": { "const": 0 }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "qualifies", "period", "service_envelope", "demand_coverage_ratio", "accepted_outcome_rate"],
+          "properties": {
+            "type": { "const": "zhc.runtime" },
+            "qualifies": { "const": true },
+            "period": {
+              "type": "object",
+              "required": ["start", "end", "hours"],
+              "properties": {
+                "start": { "type": "string", "format": "date-time" },
+                "end": { "type": "string", "format": "date-time" },
+                "hours": { "type": "number", "minimum": 168 }
+              }
+            },
+            "service_envelope": {
+              "type": "object",
+              "required": ["domains", "closed_obligations"],
+              "properties": {
+                "domains": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                "closed_obligations": { "type": "integer", "minimum": 50 }
+              }
+            },
+            "demand_coverage_ratio": { "type": "number", "minimum": 0.95, "maximum": 1 },
+            "accepted_outcome_rate": { "type": "number", "minimum": 0.95, "maximum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "kind", "provider", "verified_amount", "unencumbered"],
+          "properties": {
+            "type": { "const": "zhc.capacity" },
+            "kind": { "enum": ["reserve_account", "errors_and_omissions_insurance", "surety_bond", "escrow", "parent_guarantee"] },
+            "provider": { "type": "string" },
+            "verified_amount": { "$ref": "#/$defs/money" },
+            "unencumbered": { "const": true }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "metric", "window", "created", "ai_spend", "net_created_amount", "guardrails_held"],
+          "properties": {
+            "type": { "const": "zhc.outcome" },
+            "metric": { "type": "string" },
+            "window": {
+              "type": "object",
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "type": "string", "format": "date-time" },
+                "to": { "type": "string", "format": "date-time" }
+              }
+            },
+            "created": { "$ref": "#/$defs/money" },
+            "ai_spend": { "$ref": "#/$defs/money" },
+            "net_created_amount": { "type": "integer" },
+            "guardrails_held": { "const": true }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "model_id",
+            "segment_id",
+            "cohort_k_verified",
+            "min_k_threshold",
+            "metric",
+            "heldout_set_sha256",
+            "training_data_cutoff",
+            "temporal_cutoff",
+            "evaluation_attempts_on_holdout",
+            "scores",
+            "privacy_checks",
+            "fidelity_tier",
+            "allowed_uses"
+          ],
+          "properties": {
+            "type": { "const": "zhc.model_fidelity" },
+            "model_id": { "type": "string", "minLength": 1 },
+            "segment_id": { "type": "string", "minLength": 1 },
+            "cohort_k_verified": { "type": "integer", "minimum": 0 },
+            "min_k_threshold": { "type": "integer", "minimum": 1 },
+            "metric": {
+              "type": "object",
+              "required": ["id", "version", "higher_is_better"],
+              "properties": {
+                "id": { "type": "string" },
+                "version": { "type": "string" },
+                "higher_is_better": { "type": "boolean" }
+              }
+            },
+            "heldout_set_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "training_data_cutoff": { "type": "string", "format": "date-time" },
+            "temporal_cutoff": { "type": "string", "format": "date-time" },
+            "evaluation_attempts_on_holdout": { "type": "integer", "minimum": 1 },
+            "scores": {
+              "type": "object",
+              "required": ["model", "non_llm_baseline_b1", "paired_diff_ci95"],
+              "properties": {
+                "model": { "type": "number" },
+                "non_llm_baseline_b1": { "type": "number" },
+                "real_data_ceiling": { "type": "number" },
+                "pre_registered_floor": { "type": "number" },
+                "paired_diff_ci95": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": { "type": "number" }
+                },
+                "swap_control_partial_corr": { "type": "number", "minimum": -1, "maximum": 1 }
+              }
+            },
+            "privacy_checks": {
+              "type": "object",
+              "required": ["regurgitation_max_lcs_tokens"],
+              "properties": {
+                "regurgitation_max_lcs_tokens": { "type": "integer", "minimum": 0 },
+                "dp_epsilon_per_query_micros": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "resolved_g2_canaries": { "type": "integer", "minimum": 0 },
+            "canary_agreement_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "fidelity_tier": { "enum": ["F0", "F1", "F2", "F3"] },
+            "allowed_uses": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

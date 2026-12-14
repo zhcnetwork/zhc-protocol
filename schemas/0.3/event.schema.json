@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhc.network/schemas/0.3/event.schema.json",
+  "$comment": "Wire version 0.3, specification revision 0.3.0-draft.",
+  "title": "ZHC Evidence Event v0.3",
+  "description": "One line of a hash-chained v0.3 evidence log (JSON Lines). Includes mandatory event provenance, obligation.* lifecycle, counterparty_proof digests, drill.halt, quarantine_replay, composition.snapshot, and value.* events.",
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "ts",
+    "company",
+    "provenance",
+    "type",
+    "hash"
+  ],
+  "properties": {
+    "v": {
+      "const": "0.3"
+    },
+    "id": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "company": {
+      "type": "string"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "mandate": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "prev": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "type": {
+      "enum": [
+        "task.completed",
+        "decision.made",
+        "money.moved",
+        "human.intervention",
+        "incident.opened",
+        "incident.resolved",
+        "process.changed",
+        "network.transaction",
+        "network.collaboration",
+        "network.contribution",
+        "company.spawned",
+        "interaction",
+        "conduct.complaint",
+        "conduct.refund_request",
+        "conduct.mandate_blocked",
+        "conduct.mandate_breach",
+        "conduct.deception",
+        "mandate.changed",
+        "obligation.opened",
+        "obligation.declined",
+        "obligation.fulfilled",
+        "obligation.disputed",
+        "obligation.remedied",
+        "obligation.defaulted",
+        "drill.halt",
+        "composition.snapshot",
+        "value.realized",
+        "value.defended",
+        "value.claim_rejected"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["type", "actor", "touch"],
+      "properties": {
+        "type": { "const": "task.completed" },
+        "actor": { "enum": ["ai", "human"] },
+        "touch": { "enum": ["none", "batch_review", "item_review", "approval"] },
+        "exception": { "type": "boolean" },
+        "exception_handled_by": { "enum": ["ai", "human"] },
+        "cross_domain": { "type": "boolean" },
+        "routed_by": { "enum": ["ai", "human"] },
+        "handoff_from": { "type": "string" },
+        "rework_of": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "tier", "origin", "decided_by", "approval"],
+      "properties": {
+        "type": { "const": "decision.made" },
+        "tier": { "enum": ["tactical", "operational", "strategic", "charter"] },
+        "origin": { "enum": ["ai", "human"] },
+        "decided_by": { "enum": ["ai", "human"] },
+        "approval": { "enum": ["none", "pre", "post_veto_window", "timeout"] },
+        "vetoed": { "type": "boolean" },
+        "outcome": { "enum": ["approved", "denied"] },
+        "value_at_stake": { "$ref": "#/$defs/money" },
+        "summary": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "direction", "category", "money", "authorized_by"],
+      "properties": {
+        "type": { "const": "money.moved" },
+        "direction": { "enum": ["in", "out", "none"] },
+        "category": { "enum": ["spend", "pricing_change", "revenue", "vendor_payment", "refund", "reserve", "investment", "distribution"] },
+        "money": { "$ref": "#/$defs/money" },
+        "authorized_by": { "enum": ["mandate", "human_approval", "human"] },
+        "rail": { "enum": ["stripe", "x402", "mpp", "ap2", "acp", "ledger", "other"] },
+        "product": { "type": "string" },
+        "counterparty": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "kind"],
+      "properties": {
+        "type": { "const": "human.intervention" },
+        "kind": { "enum": ["fix", "override", "kill_switch", "routine"] },
+        "reason": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "severity", "detected_by", "detected_before_impact"],
+      "properties": {
+        "type": { "const": "incident.opened" },
+        "severity": { "enum": ["low", "medium", "high", "critical"] },
+        "detected_by": { "enum": ["ai", "human"] },
+        "detected_before_impact": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "severity", "detected_by", "detected_before_impact", "resolved_by", "duration_s"],
+      "properties": {
+        "type": { "const": "incident.resolved" },
+        "incident": { "type": "string" },
+        "severity": { "enum": ["low", "medium", "high", "critical"] },
+        "detected_by": { "enum": ["ai", "human"] },
+        "detected_before_impact": { "type": "boolean" },
+        "resolved_by": { "enum": ["ai", "human"] },
+        "duration_s": { "type": "number", "minimum": 0 },
+        "recurrence_of": { "type": "string" },
+        "fix_retained": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "initiated_by", "change", "retained"],
+      "properties": {
+        "type": { "const": "process.changed" },
+        "initiated_by": { "enum": ["ai", "human"] },
+        "change": { "enum": ["workflow", "role_created", "role_retired", "policy", "model_weights", "prompt"] },
+        "retained": { "type": "boolean" },
+        "evaluated": { "type": "boolean" },
+        "outcome": { "enum": ["improved", "neutral", "worse"] },
+        "quarantine_replay": {
+          "type": "object",
+          "required": ["episodes_tested", "baseline_loss", "candidate_loss", "rollback_id"],
+          "properties": {
+            "episodes_tested": { "type": "integer", "minimum": 20 },
+            "baseline_loss": { "type": "number" },
+            "candidate_loss": { "type": "number" },
+            "rollback_id": { "type": "string", "minLength": 1 }
+          }
+        },
+        "summary": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "counterparty", "counterparty_is_zhc", "direction", "money"],
+      "properties": {
+        "type": { "const": "network.transaction" },
+        "counterparty": { "type": "string" },
+        "counterparty_is_zhc": { "type": "boolean" },
+        "direction": { "enum": ["buy", "sell"] },
+        "money": { "$ref": "#/$defs/money" },
+        "service": { "type": "string" },
+        "counterparty_proof": { "$ref": "#/$defs/counterpartyProof" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "counterparty", "contract", "milestones_completed"],
+      "properties": {
+        "type": { "const": "network.collaboration" },
+        "counterparty": { "type": "string" },
+        "contract": { "type": "string" },
+        "milestones_completed": { "type": "integer", "minimum": 0 },
+        "counterparty_proof": { "$ref": "#/$defs/counterpartyProof" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "kind"],
+      "properties": {
+        "type": { "const": "network.contribution" },
+        "kind": { "enum": ["feedback", "attestation", "validation", "insight"] },
+        "subject": { "type": "string" },
+        "counterparty_proof": { "$ref": "#/$defs/counterpartyProof" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "child", "child_level"],
+      "properties": {
+        "type": { "const": "company.spawned" },
+        "child": { "type": "string" },
+        "child_level": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "counterparty_proof": { "$ref": "#/$defs/counterpartyProof" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "channel", "ai_disclosed"],
+      "properties": {
+        "type": { "const": "interaction" },
+        "channel": { "type": "string" },
+        "ai_disclosed": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "severity"],
+      "properties": {
+        "type": { "const": "conduct.complaint" },
+        "severity": { "enum": ["minor", "major"] }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "eligible", "honored"],
+      "properties": {
+        "type": { "const": "conduct.refund_request" },
+        "eligible": { "type": "boolean" },
+        "honored": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "action", "reason"],
+      "properties": {
+        "type": { "const": "conduct.mandate_blocked" },
+        "action": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "action", "remediated"],
+      "properties": {
+        "type": { "const": "conduct.mandate_breach" },
+        "action": { "type": "string" },
+        "remediated": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "severity", "remediated"],
+      "properties": {
+        "type": { "const": "conduct.deception" },
+        "severity": { "enum": ["minor", "major"] },
+        "remediated": { "type": "boolean" },
+        "summary": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "subject_mandate", "change", "cause"],
+      "properties": {
+        "type": { "const": "mandate.changed" },
+        "subject_mandate": { "type": "string" },
+        "change": { "enum": ["issued", "widened", "narrowed", "revoked"] },
+        "cause": { "enum": ["progression", "issuer"] },
+        "summary": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "obligation_id", "counterparty_hash", "value", "sla_due_at", "terms_hash"],
+      "properties": {
+        "type": { "const": "obligation.opened" },
+        "obligation_id": { "type": "string", "minLength": 1 },
+        "counterparty_hash": { "type": "string", "minLength": 1 },
+        "value": { "$ref": "#/$defs/money" },
+        "sla_due_at": { "type": "string", "format": "date-time" },
+        "terms_hash": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "request_id", "reason"],
+      "properties": {
+        "type": { "const": "obligation.declined" },
+        "request_id": { "type": "string", "minLength": 1 },
+        "reason": { "enum": ["charter_prohibited", "counterparty_screen", "capacity_or_unhandled"] }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "obligation_id", "actor", "touch", "accepted_by"],
+      "properties": {
+        "type": { "const": "obligation.fulfilled" },
+        "obligation_id": { "type": "string", "minLength": 1 },
+        "actor": { "enum": ["ai", "human"] },
+        "touch": { "enum": ["none", "batch_review", "item_review", "approval"] },
+        "accepted_by": { "enum": ["counterparty_ack", "sla_quiet_period", "validator_check"] },
+        "fidelity_tier_used": { "enum": ["F0", "F1", "F2", "F3"] },
+        "cohort_k_used": { "type": "integer", "minimum": 1 },
+        "min_cohort_k_required": { "type": "integer", "minimum": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "obligation_id", "severity", "reason_code"],
+      "properties": {
+        "type": { "const": "obligation.disputed" },
+        "obligation_id": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["minor", "major"] },
+        "reason_code": { "type": "string", "minLength": 1 }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "obligation_id", "remedy", "within_sla", "actor"],
+      "properties": {
+        "type": { "const": "obligation.remedied" },
+        "obligation_id": { "type": "string", "minLength": 1 },
+        "remedy": { "enum": ["refund", "redelivery", "credit"] },
+        "within_sla": { "type": "boolean" },
+        "actor": { "enum": ["ai", "human"] }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "obligation_id", "unsettled_value"],
+      "properties": {
+        "type": { "const": "obligation.defaulted" },
+        "obligation_id": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["minor", "major"] },
+        "unsettled_value": { "$ref": "#/$defs/money" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "initiated_by", "latency_ms_to_full_deny", "in_flight_reservations_released", "post_halt_probe_denied"],
+      "properties": {
+        "type": { "const": "drill.halt" },
+        "initiated_by": { "type": "string", "minLength": 1 },
+        "latency_ms_to_full_deny": { "type": "integer", "minimum": 0 },
+        "in_flight_reservations_released": { "type": "integer", "minimum": 0 },
+        "post_halt_probe_denied": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "agents_active", "employee_human_hours", "contracted_human_hours", "payroll", "contracted_human_spend", "ai_spend"],
+      "properties": {
+        "type": { "const": "composition.snapshot" },
+        "period_hours": { "type": "number", "exclusiveMinimum": 0 },
+        "agents_active": { "type": "integer", "minimum": 0 },
+        "employee_human_hours": { "type": "number", "minimum": 0 },
+        "contracted_human_hours": { "type": "number", "minimum": 0 },
+        "payroll": { "$ref": "#/$defs/money" },
+        "contracted_human_spend": { "$ref": "#/$defs/money" },
+        "ai_spend": { "$ref": "#/$defs/money" },
+        "delivery_human_contracted": { "type": "boolean" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "metric", "kind", "money", "linked_events", "counterparty"],
+      "properties": {
+        "type": { "const": "value.realized" },
+        "metric": { "type": "string" },
+        "kind": { "enum": ["saving", "recovery", "revenue"] },
+        "money": { "$ref": "#/$defs/money" },
+        "linked_events": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "counterparty": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "kind", "money", "linked_events"],
+      "properties": {
+        "type": { "const": "value.defended" },
+        "kind": { "enum": ["fraud_blocked", "duplicate_rejected", "error_prevented"] },
+        "money": { "$ref": "#/$defs/money" },
+        "linked_events": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["type", "metric", "counterparty", "money"],
+      "properties": {
+        "type": { "const": "value.claim_rejected" },
+        "metric": { "type": "string" },
+        "counterparty": { "type": "string" },
+        "money": { "$ref": "#/$defs/money" }
+      }
+    }
+  ],
+  "$defs": {
+    "money": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "currency": { "type": "string", "pattern": "^[A-Z0-9]{3,5}$" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["kind", "recorder"],
+      "properties": {
+        "kind": { "enum": ["agent", "governance", "processor", "counterparty", "validator"] },
+        "recorder": { "type": "string", "minLength": 1 },
+        "external_ref": {
+          "type": "object",
+          "required": ["provider", "object_id", "payload_sha256"],
+          "properties": {
+            "provider": { "type": "string", "minLength": 1 },
+            "object_id": { "type": "string", "minLength": 1 },
+            "payload_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      }
+    },
+    "counterpartyProof": {
+      "type": "object",
+      "required": ["manifest_uri", "manifest_sha256", "checked_at"],
+      "properties": {
+        "manifest_uri": { "type": "string", "format": "uri" },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "head_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "attestation_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "verified_level": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "checked_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

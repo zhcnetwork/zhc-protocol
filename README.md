@@ -45,12 +45,12 @@ ZH3 (Business Operator), integrity A. The level is the highest one whose gates a
 
 ```
 spec/v0.1/        Initial February 2026 ZHC framework (historical baseline)
-spec/v0.2/        MODEL.md (maturity model) · PROTOCOL.md (objects, rules, conformance)
-spec/v0.3/        Public v0.3 draft extensions: OUTCOME, COMPOSITION, ECONOMICS, AUTHORITY
-schemas/          JSON Schemas: manifest, mandate, event, evidence head, attestation
+spec/v0.2/        MODEL.md (v0.2.1 maturity model) · PROTOCOL.md (v0.2.1 objects, rules, conformance)
+spec/v0.3/        Unified v0.3.0-draft: PROTOCOL, MODEL, OUTCOME, COMPOSITION, ECONOMICS, AUTHORITY, REVIEW-BUNDLE
+schemas/          JSON Schemas: v0.2 (root) and v0.3 (schemas/0.3/) for manifest, mandate, event, head, attestation
 examples/         manifests (a reference validator desk, an example validator, a test company),
                   a signed mandate, sample evidence, a signed evidence head, a score report and an attestation
-packages/core/    Reference implementation (TypeScript, zero runtime dependencies, includes v0.3 evaluators)
+packages/core/    Reference implementation (TypeScript, zero runtime dependencies, v0.2.1 + v0.3.0-draft evaluators)
 ```
 
 The examples are generated from the test fixtures with published example keys, and `npm test` fails if they drift.
@@ -84,7 +84,7 @@ verifyAttestation(attestation, { resolveKey: validatorKeyResolver(validatorManif
 
 ## Status and Release History
 
-- **v0.3.0-draft (December 12, 2026):** Public draft extensions in [`spec/v0.3/`](spec/v0.3/README.md) with executable reference evaluators in `packages/core/src/v03.ts` — outcome statements and net created value (`created - ai_spend`), firm composition closing the crowd-labor ("Prolific") loophole and coordination signals, unit-economic margin floors and strategic cooldowns, and corporate entity/authority provenance.
+- **v0.3.0-draft (December 14, 2026):** Unified public draft in [`spec/v0.3/`](spec/v0.3/README.md) (`schemas/0.3/`, `packages/core/src/v03.ts`, self-contained review bundle [`spec/v0.3/REVIEW-BUNDLE.md`](spec/v0.3/REVIEW-BUNDLE.md)) — closes all eight deferred v0.2.1 structural items plus five empirical extensions: Manifest `capacity` & `subsidiaries[]`, corporate `AUTHORITY` provenance, generalized non-monetary `ExposureBookV03` (`traffic_share_bps`, `max_exposed_subjects`, monotonic `privacy_epsilon_micros`, `min_cohort_k`, `require_fidelity_tier`) & `G0 → G3` canary gates, `ECONOMICS` gross-margin floors & cooldowns, mandatory event `provenance` & `obligation.*` lifecycle & `drill.halt`, `D`/`F` materiality weighting & normative `ZeroHumanRuntime`, typed Attestation `claims[]` including `zhc.model_fidelity` (`F0–F3`), `OUTCOME` net created value (`created - ai_spend`), and `COMPOSITION` closing the crowd-labor loophole.
 - **v0.2.1 (October 13, 2026):** Current normative baseline (`zhc-score/0.2.1`, wire version `0.2`). Mandate evaluation fails closed, a company cannot widen its own authority from its own score, and missing conduct evidence fails closed to `U`.
 - **v0.2.0 (September 24, 2026):** Four corporate objects (Manifest, Mandate, Evidence, Attestation), Integrity Grade, JSON Schemas, and `@zhc/core`.
 - **v0.1.0 (February 18, 2026):** Initial ZHC Framework ([`spec/v0.1/`](spec/v0.1/zhc-framework-v0.1.md)).

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhc.network/schemas/0.3/head.schema.json",
+  "$comment": "Wire version 0.3, specification revision 0.3.0-draft.",
+  "title": "ZHC Evidence Head v0.3",
+  "description": "A company's signed statement of its evidence head. Ed25519 over the canonical JSON of payload, with a key from the company's evidence_keys.",
+  "type": "object",
+  "required": [
+    "payload",
+    "signature"
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "type",
+        "spec",
+        "company",
+        "head",
+        "events",
+        "at"
+      ],
+      "properties": {
+        "type": {
+          "const": "ZHEvidenceHead"
+        },
+        "spec": {
+          "const": "0.3"
+        },
+        "company": {
+          "type": "string"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "kid": {
+          "type": "string"
+        }
+      }
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  }
+}

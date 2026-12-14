@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zhc.network/schemas/0.3/mandate.schema.json",
+  "$comment": "Wire version 0.3, specification revision 0.3.0-draft.",
+  "title": "ZHC Mandate v0.3",
+  "description": "A signed grant of monetary, non-monetary exposure, and unit-economic authority from an issuer to an agent. Evaluation fails closed (PROTOCOL v0.3 §3).",
+  "type": "object",
+  "required": [
+    "zhc",
+    "id",
+    "issuer",
+    "subject",
+    "issued_at",
+    "expires_at",
+    "scopes",
+    "escalation"
+  ],
+  "properties": {
+    "zhc": {
+      "const": "0.3"
+    },
+    "id": {
+      "type": "string"
+    },
+    "issuer": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "parent": {
+      "type": "string"
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "An earlier version of the same grant that this one replaces. Monotonic counters (daily/monthly spend, privacy_epsilon_micros) persist across supersedes."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked": {
+      "type": "boolean"
+    },
+    "scopes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scope"
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "required": [
+        "to",
+        "timeout_s",
+        "on_timeout"
+      ],
+      "properties": {
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout_s": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "on_timeout": {
+          "enum": [
+            "deny",
+            "allow"
+          ]
+        }
+      }
+    },
+    "progression": {
+      "type": "array",
+      "description": "Rules that change scopes when conditions hold. Any self-sourced condition may only narrow authority (PROTOCOL v0.3 §3.4).",
+      "items": {
+        "type": "object",
+        "required": [
+          "when",
+          "then"
+        ],
+        "properties": {
+          "when": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/condition"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/condition"
+                }
+              }
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "action",
+              "set"
+            ],
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/action"
+              },
+              "domain": {
+                "type": "string"
+              },
+              "set": {
+                "type": "object",
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "action"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "domain"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "effect": {
+            "enum": [
+              "widen",
+              "narrow"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "bindings": {
+      "type": "object"
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "alg",
+        "kid",
+        "sig"
+      ],
+      "properties": {
+        "alg": {
+          "const": "Ed25519"
+        },
+        "kid": {
+          "type": "string"
+        },
+        "sig": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,5}$"
+        }
+      }
+    },
+    "action": {
+      "enum": [
+        "money.spend",
+        "money.collect",
+        "money.refund",
+        "money.vendor_payment",
+        "money.reserve",
+        "pricing.change",
+        "decision.make",
+        "service.deliver",
+        "network.buy",
+        "network.sell",
+        "process.change",
+        "attestation.issue",
+        "canary.deploy",
+        "data.query_cohort",
+        "model.promote",
+        "rsi.activate"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "tier_max": {
+          "enum": [
+            "tactical",
+            "operational",
+            "strategic"
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "per_action": {
+              "$ref": "#/$defs/money"
+            },
+            "per_day": {
+              "$ref": "#/$defs/money"
+            },
+            "per_month": {
+              "$ref": "#/$defs/money"
+            }
+          }
+        },
+        "exposure_limits": {
+          "type": "object",
+          "description": "Non-monetary risk caps and privacy/fidelity floors (PROTOCOL v0.3 §3.1).",
+          "properties": {
+            "traffic_share_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "max_exposed_subjects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "privacy_epsilon_micros": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "min_cohort_k": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "require_fidelity_tier": {
+              "enum": [
+                "F1",
+                "F2",
+                "F3"
+              ]
+            }
+          }
+        },
+        "economic_guardrails": {
+          "type": "object",
+          "description": "Catalog-anchored gross-margin floors, giveaway caps, and strategic cooldowns (ECONOMICS.md).",
+          "properties": {
+            "min_gross_margin_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "max_free_units_per_prospect": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "min_interval_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "min_observations": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "require_approval_over": {
+          "$ref": "#/$defs/money"
+        },
+        "max_relative_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "counterparty": {
+          "type": "object",
+          "properties": {
+            "min_level": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "min_integrity": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "min_assurance": {
+              "enum": [
+                "claimed",
+                "provisional",
+                "measured",
+                "attested"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "metric",
+        "op",
+        "value"
+      ],
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            ">=",
+            "<=",
+            "=="
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "source": {
+          "enum": [
+            "self",
+            "attestation",
+            "processor"
+          ],
+          "default": "self"
+        }
+      }
+    }
+  }
+}

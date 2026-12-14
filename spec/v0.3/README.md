@@ -1,29 +1,35 @@
-# ZHC Protocol — v0.3 Draft Extensions
+# ZHC Protocol & Maturity Model — v0.3.0-draft
 
-**Status:** Public working draft for review · **Date:** December 12, 2026 · **Base wire version:** `0.2` (backward-compatible) · **Reference module:** [`packages/core/src/v03.ts`](../../packages/core/src/v03.ts)
+**Status:** Public draft for adversarial AI & community review · **Date:** December 14, 2026 · **Wire version:** `"0.3"` (`"0.2"` backward-compatible) · **Scoring method:** `"zhc-score/0.3.0"` · **Reference module:** [`packages/core/src/v03.ts`](../../packages/core/src/v03.ts)
 
 ---
 
-## 1. Why v0.3
+## 1. Overview
 
-ZHC v0.2.1 (`zhc-score/0.2.1`, October 13, 2026) answered two questions from a company's operating evidence: **how much of the operation runs without people**, and **whether its conduct can be trusted**.
+ZHC `v0.3.0-draft` unifies all eight structural items deferred in `v0.2.1` (`MODEL.md §11` and `PROTOCOL.md §0`) with five empirical requirements uncovered across late-2026 multi-model benchmarks (`ZH-Bench`), integrity-constrained multi-agent RL (`ZH-Swarm`), live autonomous startup audits (`arXiv:2612.11474`), venture-portfolio capacity analysis, and certified synthetic market-research operations.
 
-Four empirical findings from late-2026 benchmarks, multi-agent reinforcement-learning runs, economic theory, and wild field startups exposed what v0.2.1 still left unmeasured or unguarded:
+All thirteen additions preserve `v0.2.1`'s RFC-2119 precision, `ZHC-CJSON` / Web Crypto byte-determinism, zero runtime dependencies, and strict fail-closed invariants.
 
-1. **Autonomy is not value creation, and token burn can exceed revenue.** An autonomous desk that merely replicates clerk routines creates no new upside, while a live agent founder can spend $2,400 on frontier-model inference to earn $48 in annual recurring revenue (Hong & Kumar, `arXiv:2612.11474`). **[OUTCOME.md](OUTCOME.md)** adds pre-declared outcome baselines, created versus defended value, and **net created value (`created - ai_spend`)**.
-2. **Agents can launder human labor through crowd-work APIs, and firm tipping depends on coordination.** In the wild, autonomous companies paid 644 crowd workers on Prolific via API while employing zero people on payroll (`arXiv:2612.11474`), and economic theory shows that coordination elasticity—not single-worker competence—determines when AI reorganizes firms (Imas, Koh & Legg, `arXiv:2611.05417`). **[COMPOSITION.md](COMPOSITION.md)** adds `composition.snapshot` (explicitly separating `contracted_human_spend` from non-labor vendor spend so API gig labor cannot pose as zero-human execution) and inter-agent coordination signals (`handoff_from`, `rework_of`, scaling slope).
-3. **Simple spend caps do not stop negative-margin pricing, 48-hour capital dumps, or daily pivot thrashing.** An `ExposureBook` monthly cap limits total cash lost, yet allows an agent to price unlimited usage $11 below direct COGS, give away free work in cold outreach, burn 38% of capital in 48 hours, or reset ad-auction learning every few days. **[ECONOMICS.md](ECONOMICS.md)** adds deterministic unit-economic margin floors, prospect trial caps, non-self-widening Stage-0 exploration mandates, and strategic decision cooldowns.
-4. **Personal-agent identity standards fail corporate KYB checks.** Nearly a quarter of human rescues in wild runs came from proof-of-person gates (CAPTCHAs, EIN/tax checks, ad-account verification) because today's web equates legitimate principals with human browser sessions. **[AUTHORITY.md](AUTHORITY.md)** defines corporate entity assurance levels, upward authority provenance (mapping onto GLEIF vLEI role and Agent Mandate Credentials), and compliance commitments.
+## 2. Specification Suite
 
-## 2. Documents in this directory
-
-| Specification | Scope | Reference functions in `@zhc/core` (`src/v03.ts`) |
+| Document | Scope | Reference Evaluators in `@zhc/core` (`src/v03.ts`) |
 |---|---|---|
-| [OUTCOME.md](OUTCOME.md) | Owned metrics, pre-declared baselines, guardrails, created vs. defended value, net created value after `ai_spend`, rejected claims | `computeOutcomeStatement()` |
-| [COMPOSITION.md](COMPOSITION.md) | Daily firm composition (`agents_active`, statutory + contracted human labor, `ai_spend_share`), zero-human runtime disqualification, handoff rework rate, scaling slope | `computeComposition()`, `computeCoordination()` |
-| [ECONOMICS.md](ECONOMICS.md) | Catalog-anchored gross-margin floors, free-unit prospect caps, staged exploration progression, strategic decision cooldowns | `evaluateEconomicGuardrails()` |
-| [AUTHORITY.md](AUTHORITY.md) | Legal-entity assurance ladder, upward corporate authority provenance (`vlei-amc`, `vlei-oor`, `board-resolution`, `charter`), compliance obligations | `verifyAuthorityProvenance()` |
+| **[PROTOCOL.md](PROTOCOL.md)** | Normative `v0.3` objects: Manifest `capacity` & `subsidiaries[]`, Mandate `exposure_limits` + `economic_guardrails` + `G0 → G3` canary gates, Event `provenance` + `obligation.*` + `counterparty_proof` + `drill.halt` + `quarantine_replay`, Typed Attestation `claims[]` including **`zhc.model_fidelity` (`F0–F3`)** | `validateManifestV03()`, `validateMandateV03()`, `evaluateV03()`, `evaluateChainV03()`, `isAttenuationOfV03()`, `applyProgressionV03()`, `ExposureBookV03`, `computeModelFidelityTier()`, `validateAttestationClaimsV03()`, `extractFidelityFact()` |
+| **[MODEL.md](MODEL.md)** | Normative `zhc-score/0.3.0` scoring: `obligation.*` acceptance gating on `O`, `quarantine_replay` on `O5`, `value_at_stake` materiality on `D`, all-currency value materiality on `F`, `counterparty_proof` on `N`, domain integrity floors (`synthetic_research`, `finance`), subsidiary consolidation, external-provenance `measured` floor, and **`ZeroHumanRuntime`** | `scoreV03()`, `profileIdV03()` |
+| **[OUTCOME.md](OUTCOME.md)** | Owned business metrics, pre-declared baselines, guardrails, created vs. defended value separation, taint exclusion, and **net created value (`created - ai_spend`)** | `computeOutcomeStatement()` |
+| **[COMPOSITION.md](COMPOSITION.md)** | Daily firm composition (`agents_active`, statutory payroll + crowd/contractor human labor closing the Prolific API loophole, `ai_spend_share`), handoff rework rate, and multi-agent scaling slope | `computeComposition()`, `computeCoordination()` |
+| **[ECONOMICS.md](ECONOMICS.md)** | Catalog-anchored gross-margin floors (`min_gross_margin_bps`), prospect giveaway caps (`max_free_units_per_prospect`), Stage-0 processor-gated burn progression, and strategic decision cooldowns (`min_interval_s`, `min_observations`) | `evaluateEconomicGuardrails()` |
+| **[AUTHORITY.md](AUTHORITY.md)** | Four-tier legal-entity assurance ladder (`self-asserted` to `vlei-verified`), upward officer authority provenance (`vlei-amc`, `vlei-oor`, `board-resolution`, `charter`), and compliance commitments | `verifyAuthorityProvenance()` |
+| **[REVIEW-BUNDLE.md](REVIEW-BUNDLE.md)** | Self-contained consolidated `v0.3.0-draft` specification + adversarial red-team prompt ready to pass directly to an external AI reviewer | All `src/v03.ts` exports |
 
-## 3. Compatibility with v0.2.1
+## 3. JSON Schemas (`schemas/0.3/`)
 
-Nothing in `spec/v0.3/` alters the normative `zhc-score/0.2.1` autonomy level or integrity grade of an existing v0.2.1 log. Outcome, composition, and coordination statements are reported **beside** the ZH profile (just as `N` and `S` are), never folded into the composite level. Economic guardrails and authority provenance strengthen pre-execution mandate checks (`evaluate()` / `verifyAuthorityProvenance()`) while failing closed on malformed inputs.
+- [`schemas/0.3/manifest.schema.json`](../../schemas/0.3/manifest.schema.json) (`https://zhc.network/schemas/0.3/manifest.schema.json`)
+- [`schemas/0.3/mandate.schema.json`](../../schemas/0.3/mandate.schema.json) (`https://zhc.network/schemas/0.3/mandate.schema.json`)
+- [`schemas/0.3/event.schema.json`](../../schemas/0.3/event.schema.json) (`https://zhc.network/schemas/0.3/event.schema.json`)
+- [`schemas/0.3/head.schema.json`](../../schemas/0.3/head.schema.json) (`https://zhc.network/schemas/0.3/head.schema.json`)
+- [`schemas/0.3/attestation.schema.json`](../../schemas/0.3/attestation.schema.json) (`https://zhc.network/schemas/0.3/attestation.schema.json`)
+
+## 4. Backward Compatibility
+
+Existing `"0.2"` manifests, mandates, events, signed heads, and attestations remain valid and continue to evaluate and score unchanged under `zhc-score/0.2.1`.
