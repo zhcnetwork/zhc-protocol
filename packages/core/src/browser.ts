@@ -7,3 +7,4 @@ export * from "./mandate.ts";
 export * from "./assessment.ts";
 export * from "./evidence-web.ts";
 export * from "./crypto-web.ts";
+export * from "./v03.ts";

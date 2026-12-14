@@ -2,6 +2,15 @@
 
 Three numbers are versioned separately (PROTOCOL §10): the **wire version** carried in every object, the **specification revision**, and the **scoring method** carried in every profile. `@zhc/core` follows the specification revision.
 
+## 0.3.0-draft — 2026-12-12
+
+Public working draft (`spec/v0.3/`) · reference evaluators in `@zhc/core` (`src/v03.ts`) · normative `zhc-score/0.2.1` and wire `0.2` unchanged
+
+- **Outcome statements and net created value (`spec/v0.3/OUTCOME.md`, `computeOutcomeStatement()`).** Adds owned dollar metrics with pre-declared baselines (`declared_at < window.from`, otherwise capped at `claimed`), guardrails, separate reporting of `created` versus `defended` value, exclusion of upside tainted by mandate breaches or deceptions, rejected-claim counting, and `net_created = created - ai_spend` so model inference burn cannot hide behind gross revenue or savings.
+- **Firm composition, purchased human labor, and coordination (`spec/v0.3/COMPOSITION.md`, `computeComposition()`, `computeCoordination()`).** Adds `composition.snapshot` separating `contracted_human_spend` (crowd-work APIs, gig testers, human contractors) from non-labor vendor spend so external human labor cannot pose as zero-human AI execution, plus `handoff_from` / `rework_of` handoff rework rate and multi-agent scaling elasticity.
+- **Economic mandate invariants (`spec/v0.3/ECONOMICS.md`, `evaluateEconomicGuardrails()`).** Adds fail-closed catalog-anchored gross-margin floors (`min_gross_margin_bps`), unbilled prospect giveaway caps (`max_free_units_per_prospect`), canonical Stage-0 to Stage-1 processor-sourced progression, and strategic decision cooldowns (`min_interval_s`, `min_observations`).
+- **Corporate entity and authority provenance (`spec/v0.3/AUTHORITY.md`, `verifyAuthorityProvenance()`).** Defines the four-tier `EntityAssurance` ladder (`self-asserted` to `vlei-verified`) and upward `AuthoritySource` verification (`vlei-amc`, `vlei-oor`, `board-resolution`, `charter`) above attenuated mandate chains.
+
 ## 0.2.1 — 2026-10-13
 
 Specification revision 0.2.1 · scoring method `zhc-score/0.2.1` · `@zhc/core` 0.2.1 · wire version unchanged (`0.2`)
@@ -61,6 +70,10 @@ This revision fixes problems found in independent reviews of v0.2. Each confirme
 
 `score()` needs `opts.asOf`. `verifyAttestation()` needs `resolveKey`. `applyProgression(mandate, facts, at)` takes `{ self, attestation, processor }` facts and the time it is applied, and returns `refused`. `limited_by` never contains N. `IntegrityResult` adds `observation` and `control`. R metrics are renamed (`mtbr_hours` replaces the intervention-based figure). `tier_max` can't be `charter`. Event logs must carry `hash` on every line.
 
-## 0.2.0 — 2026-10-12
+## 0.2.0 — 2026-09-24
 
-First v0.2 release: the ZH Maturity Model with integrity grades and assurance; manifest, mandate, evidence and attestation; JSON Schemas; the reference implementation. It includes the fixes found while building the reference desk (hard limits before approval bands, deny codes, attenuation checks, `money.collect`, `validator_keys`, `mandate.changed`). That commit's message called them "Core v0.2.1", but they shipped as `@zhc/core` 0.2.0 with method `zhc-score/0.2.0`.
+First v0.2 release: shifts ZHC from a six-layer platform blueprint to the trust and measurement protocol for the company itself—the ZH Maturity Model with integrity grades and assurance; manifest, mandate, evidence and attestation; JSON Schemas; and the zero-dependency TypeScript reference implementation (`@zhc/core` 0.2.0, `zhc-score/0.2.0`), incorporating initial fixes found while building the reference Rating Desk (hard limits before approval bands, deny codes, attenuation checks, `money.collect`, `validator_keys`, `mandate.changed`).
+
+## 0.1.0 — 2026-02-18
+
+Initial public framework (`spec/v0.1/zhc-framework-v0.1.md`): six-axis ZH Maturity Model (`O, D, F, R, S, N`) and six-layer Zero Human Company architecture, concluding on the goal of a zero-human economy.

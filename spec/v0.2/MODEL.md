@@ -1,6 +1,6 @@
 # ZH Maturity Model — v0.2.1
 
-**Status:** Draft for public comment · **Date:** October 2026 · **Supersedes:** v0.2 (October 2026) and Framework v0.1 (March 2026)
+**Status:** Draft for public comment · **Date:** October 13, 2026 · **Supersedes:** v0.2.0 (September 24, 2026) and Framework v0.1.0 (February 18, 2026)
 **Scoring method:** `zhc-score/0.2.1` · **Reference implementation:** [`packages/core`](../../packages/core) (`model.ts`, `score.ts`). The implementation's thresholds are normative for the method version above. Where this text and the code disagree, the code wins and the text is a bug.
 
 ---
@@ -198,6 +198,7 @@ Scope (S0–S5) describes how complex the business is: Single Task, Single Funct
 - **Whether the evidence is complete.** A hash chain shows the log wasn't edited after a head you hold. It doesn't show that nothing was left out, or that events happened as written.
 - **Whether tiers and areas are honest.** The company labels decision tiers and task areas itself.
 - **Whether the company is good at its job.** v0.2.1 counts completed tasks, not accepted outcomes. v0.3 will track obligations from request to accepted outcome.
+- **What value the AI created.** A profile measures how much work runs without people, not what that work achieved beyond the work it replaced. The v0.3 draft [outcome statement](../v0.3/OUTCOME.md) reports created value (and net value after AI compute spend) beside the profile.
 
 ## 9. Zero-human runtime (defined in v0.2.1; measured from v0.3)
 
@@ -239,6 +240,10 @@ Scope stopped gating (it measures size, and it contradicted the single-product Z
 
 - Weight decisions and flows by money at stake (materiality), rather than counting them.
 - Track obligations from request to accepted outcome: demand coverage, fulfilment, disputes, remedies.
+- Report created value beside the level: an owned metric, a baseline declared in advance, guardrails, model compute spend deducted as net created value, and value counted only from evidence. Draft: [OUTCOME.md](../v0.3/OUTCOME.md).
+- Report firm composition (including externally contracted human crowd/gig labor) and coordination signals beside the level. Draft: [COMPOSITION.md](../v0.3/COMPOSITION.md).
+- Enforce catalog-anchored unit-economic floors, staged exploration budgets, and strategic decision cooldowns in mandates. Draft: [ECONOMICS.md](../v0.3/ECONOMICS.md).
+- Bind manifests and mandates to verifiable legal-entity credentials and upward corporate authority provenance. Draft: [AUTHORITY.md](../v0.3/AUTHORITY.md).
 - Require external origin for the events that move the score, and define validator sampling.
 - How a group of companies reports one profile without hiding human work in an unlisted subsidiary.
 - Domain-specific integrity minimums (for example, stricter for finance).

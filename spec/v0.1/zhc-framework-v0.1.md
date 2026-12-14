@@ -2,13 +2,15 @@
 
 ## Complete Framework Document v0.1
 
+**Version:** 0.1.0 · **Date:** February 18, 2026 · **Status:** Historical baseline (superseded by ZHC Protocol v0.2 and v0.3)
+
 ---
 
 ## 1. WHAT IS ZHC.NETWORK
 
 ZHC.Network is the foundational operating system for building, running, and scaling Zero Human Companies. It is the infrastructure layer that enables vertical AI agent stacks to plug in and operate autonomous businesses.
 
-If individual agent frameworks are employees, and orchestration tools like Paperclip are the management layer, ZHC.Network is the organizational fabric underneath — providing identity, communication, memory, governance, compute, and network connectivity that every autonomous company needs but nobody should have to build from scratch.
+If individual agent frameworks are employees, and orchestration tools are the management layer, ZHC.Network is the organizational fabric underneath — providing identity, communication, memory, governance, compute, and network connectivity that every autonomous company needs but nobody should have to build from scratch.
 
 ZHC.Network is not an agent framework. It is not a chatbot platform. It is not a workflow builder. It is the operating system that makes all of those things composable into functioning autonomous enterprises, and connects those enterprises into an ecosystem where they can discover, transact with, and strengthen each other.
 
@@ -159,7 +161,7 @@ ZHC.Network is structured as six platform layers. Each layer provides primitives
 
 **Layer 0: Identity & Registry.** Every entity in the system — agents, companies, humans, tools, data stores — gets a universal identity. An agent at cto@acme.zhc.network has an identity, a role, permissions, a budget, and a verifiable history. This is the namespace for autonomous organizations. It includes agent identity and credentialing, role-based access control, capability declarations, trust scores, and portable identity that moves across tools and runtimes.
 
-**Layer 1: Communication Bus.** A universal agent communication protocol for structured messages with intent, context, and accountability. Not just "send text to channel" but "delegate task with budget, deadline, context chain, and escalation policy." This enables agents across different runtimes and tools to coordinate — a Paperclip-managed CEO agent communicating with a Rivet-hosted coding agent and a Team9-based collaboration agent, all through one protocol.
+**Layer 1: Communication Bus.** A universal agent communication protocol for structured messages with intent, context, and accountability. Not just "send text to channel" but "delegate task with budget, deadline, context chain, and escalation policy." This enables agents across different runtimes and tools to coordinate — an orchestrator-managed CEO agent communicating with a cloud-hosted coding agent and a team collaboration agent, all through one protocol.
 
 **Layer 2: State & Memory Fabric.** Organizational memory as a service. Working memory for current task context. Episodic memory for what happened and when. Semantic memory for institutional knowledge, learnings, and patterns. Shared memory for cross-agent knowledge that compounds over time. Any agent runtime can plug into this layer so that knowledge persists across agents, sessions, and time.
 
@@ -214,5 +216,5 @@ ZHC.Network is where that economy runs.
 ---
 
 *ZHC.Network — The Operating System for Zero Human Companies*
-*Framework Version: 0.1*
-*Date: March 2026*
+*Framework Version: 0.1.0*
+*Date: February 18, 2026*

@@ -44,11 +44,13 @@ ZH3 (Business Operator), integrity A. The level is the highest one whose gates a
 ## Repository
 
 ```
+spec/v0.1/        Initial February 2026 ZHC framework (historical baseline)
 spec/v0.2/        MODEL.md (maturity model) · PROTOCOL.md (objects, rules, conformance)
+spec/v0.3/        Public v0.3 draft extensions: OUTCOME, COMPOSITION, ECONOMICS, AUTHORITY
 schemas/          JSON Schemas: manifest, mandate, event, evidence head, attestation
 examples/         manifests (a reference validator desk, an example validator, a test company),
                   a signed mandate, sample evidence, a signed evidence head, a score report and an attestation
-packages/core/    Reference implementation (TypeScript, zero runtime dependencies)
+packages/core/    Reference implementation (TypeScript, zero runtime dependencies, includes v0.3 evaluators)
 ```
 
 The examples are generated from the test fixtures with published example keys, and `npm test` fails if they drift.
@@ -80,9 +82,14 @@ verifyAttestation(attestation, { resolveKey: validatorKeyResolver(validatorManif
 
 `src/browser.ts` exports the subset that runs in browsers and Workers (hashing and signing through Web Crypto).
 
-## Status
+## Status and Release History
 
-**v0.2.1**, a draft for public comment. This revision fixes problems found in independent reviews of v0.2. Mandate evaluation now fails closed, a company can no longer widen its own authority from its own score, and missing evidence no longer counts as good conduct. See the [changelog](CHANGELOG.md). Objects still carry wire version `0.2`. Thresholds are provisional and will be calibrated against real measured profiles.
+- **v0.3.0-draft (December 12, 2026):** Public draft extensions in [`spec/v0.3/`](spec/v0.3/README.md) with executable reference evaluators in `packages/core/src/v03.ts` — outcome statements and net created value (`created - ai_spend`), firm composition closing the crowd-labor ("Prolific") loophole and coordination signals, unit-economic margin floors and strategic cooldowns, and corporate entity/authority provenance.
+- **v0.2.1 (October 13, 2026):** Current normative baseline (`zhc-score/0.2.1`, wire version `0.2`). Mandate evaluation fails closed, a company cannot widen its own authority from its own score, and missing conduct evidence fails closed to `U`.
+- **v0.2.0 (September 24, 2026):** Four corporate objects (Manifest, Mandate, Evidence, Attestation), Integrity Grade, JSON Schemas, and `@zhc/core`.
+- **v0.1.0 (February 18, 2026):** Initial ZHC Framework ([`spec/v0.1/`](spec/v0.1/zhc-framework-v0.1.md)).
+
+See the [changelog](CHANGELOG.md) for full revision notes.
 
 ## License
 

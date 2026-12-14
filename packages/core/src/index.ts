@@ -6,6 +6,7 @@ export * from "./mandate.ts";
 export * from "./assessment.ts";
 export * from "./evidence-web.ts";
 export * from "./crypto-web.ts";
+export * from "./v03.ts";
 // Node-only modules (node:crypto):
 export * from "./evidence.ts";
 export * from "./attestation.ts";
